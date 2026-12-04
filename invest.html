@@ -1353,14 +1353,18 @@
                     (avgRub > 0 ? '<span class="avg">ср. ' + fmt(avgRub) + ' ₽</span>' : '') +
                     '</div>' +
                     '<div class="local">$' + fmt(currentRub / fig.rate) + '</div>' +
+                    (div > 0 ? earnedMetricHtml(div, pos.cost / fig.rate, 'Дивиденды') : '') +
                     '<div class="metric"><span class="metric-label">Сегодня:</span>' +
                     '<span class="change ' + (known ? (dayPos ? 'positive' : 'negative') : '') + '">' +
                     (known ? (dayPos ? '+' : '') + fmt(change) + '%' : '—') +
                     '</span></div>' +
                     '<div class="metric"><span class="metric-label">С покупки:</span>' +
                     '<span class="result ' + (profitPos ? 'positive' : 'negative') + '">' +
-                    (profitPos ? '+' : '') + fmt(profit) + ' ₽ (' + (profitPos ? '+' : '') + fmt(profitPct) + '%)</span></div>' +
-                    (div > 0 ? earnedMetricHtml(div, pos.cost / fig.rate) : '') +
+                    (known && fig.rate > 0
+                        ? (profitPos ? '+' : '−') + '$' + fmt(Math.abs(profit) / fig.rate) +
+                          ' (' + (profitPos ? '+' : '−') + fmt(Math.abs(profitPct)) + '%)'
+                        : (profitPos ? '+' : '') + fmt(profitPct) + '%') +
+                    '</span></div>' +
                     '</div>';
             });
 
@@ -1437,11 +1441,11 @@
             return html;
         }
 
-        function earnedMetricHtml(earned, cost) {
+        function earnedMetricHtml(earned, cost, label) {
             const pct = cost > 0 ? (earned / cost) * 100 : 0;
             if (earned > 0) {
                 return (
-                    '<div class="metric"><span class="metric-label">Заработал:</span>' +
+                    '<div class="metric"><span class="metric-label">' + (label || 'Заработал') + ':</span>' +
                     '<span class="result positive">+$' + fmt(earned) +
                     (cost > 0 ? ' (+' + fmt(pct) + '%)' : '') +
                     '</span></div>'
