@@ -22,6 +22,8 @@ const ALLOWED_SHEETS = {
   Budget: ['id', 'name', 'byn'],
   BudgetSettings: ['total_byn', 'usd_rate', 'eur_rate'],
   Plan: ['month', 'item', 'amount', 'type'],
+  // План на 2027 год: те же колонки, что у Plan (month, item, amount, type).
+  Plan2027: ['month', 'item', 'amount', 'type'],
   // Invest page (everything except RU stocks + BTC)
   InvestAssets: [
     'id', 'name', 'category', 'ticker', 'amount_usd', 'amount_local',
@@ -443,6 +445,7 @@ function coerce_(sheetName, header, value) {
     Budget: { byn: true },
     BudgetSettings: { total_byn: true, usd_rate: true, eur_rate: true },
     Plan: { amount: true },
+    Plan2027: { amount: true },
     InvestAssets: {
       amount_usd: true, amount_local: true, count: true, rate_pct: true
     },
