@@ -308,7 +308,7 @@
             border-bottom: 2px solid #dde5f0;
         }
         th:not(:first-child) {
-            text-align: right;
+            text-align: center;
         }
         td {
             padding: 10px 10px;
@@ -320,7 +320,7 @@
             color: #142b42;
         }
         td:not(:first-child) {
-            text-align: right;
+            text-align: center;
         }
         .editable-input {
             width: 100%;
@@ -386,6 +386,48 @@
         }
         .row-name-wrapper .name-text:hover {
             background: #eef4fc;
+        }
+        .done-check {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            margin: 0;
+            border: 2px solid #a9b8cc;
+            border-radius: 6px;
+            background: #ffffff;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: grid;
+            place-content: center;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .done-check:hover {
+            border-color: #4f8cff;
+        }
+        .done-check::after {
+            content: '';
+            width: 6px;
+            height: 11px;
+            border: solid #1fa84f;
+            border-width: 0 3px 3px 0;
+            transform: rotate(45deg) scale(0);
+            margin-top: -3px;
+            transition: transform 0.12s ease-out;
+        }
+        .done-check:checked {
+            border-color: #1fa84f;
+            background: #eaf8ef;
+        }
+        .done-check:checked::after {
+            transform: rotate(45deg) scale(1);
+        }
+        .row-done .name-text {
+            text-decoration: line-through;
+            color: #9aa3af;
+        }
+        .row-zero .name-text {
+            color: #9aa3af;
         }
         .row-name-wrapper .name-input {
             flex: 1;
@@ -522,6 +564,88 @@
                 min-width: 24px;
             }
         }
+
+        /* ===== КРЕСТИК УДАЛЕНИЯ В КОНЦЕ СТРОКИ ===== */
+        th.delete-col { width: 44px; min-width: 44px; padding-left: 0; padding-right: 0; }
+        td.delete-cell { width: 44px; min-width: 44px; padding-left: 0; padding-right: 6px; text-align: center; }
+        td.delete-cell .delete-btn { margin: 0 auto; }
+
+        /* ===== ПЕРЕТАСКИВАНИЕ СТАТЕЙ ===== */
+        .drag-handle {
+            cursor: grab;
+            color: #6b7280;
+            font-size: 18px;
+            line-height: 1;
+            padding: 2px 2px;
+            user-select: none;
+            -webkit-user-select: none;
+            flex-shrink: 0;
+            letter-spacing: -3px;
+            transition: color 0.15s;
+        }
+        .drag-handle:hover { color: #aeb6c2; }
+        .drag-handle:active { cursor: grabbing; }
+        tr.dragging { opacity: 0.35; }
+        tr.drag-over-top td { box-shadow: inset 0 3px 0 #4f8cff; }
+        tr.drag-over-bottom td { box-shadow: inset 0 -3px 0 #4f8cff; }
+
+        /* ===== ТЁМНАЯ ТЕМА (всегда) ===== */
+        :root { color-scheme: dark; }
+        html, body { background: #131416; color: #cdc8c2; }
+        .nav-bar { background: #17181a; border-bottom-color: #232830; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); }
+        .nav-bar:hover { box-shadow: 0 6px 28px rgba(0, 0, 0, 0.5); }
+        .nav-logo { color: #e6e1da; }
+        .nav-logo span { color: #4f8cff; }
+        .nav-btn,
+        .nav-btn.plan,
+        .nav-btn.invest,
+        .nav-btn.moex { background: #1b1d20; border-color: #2a2f38; color: #cdd3dc; }
+        .nav-btn:hover,
+        .nav-btn.plan:hover,
+        .nav-btn.invest:hover,
+        .nav-btn.moex:hover { background: #22262b; border-color: #3a4250; }
+        .nav-btn.budget { background: #2455c8; border-color: #2455c8; color: #ffffff; box-shadow: 0 2px 8px rgba(36, 85, 200, 0.35); }
+        .nav-btn.budget:hover { background: #1f48ab; border-color: #1f48ab; }
+        .container { background: #1a1b1d; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); }
+        h1 { color: #e6e1da; }
+        .sub { color: #9aa3af; border-bottom-color: #232830; }
+        .rates, .total-budget { background: #202327; }
+        .rates label, .total-budget label { color: #cdc8c2; }
+        .rates input, .total-budget input { background: #17181a; border-color: #2c3a4d; color: #e6e1da; }
+        .rates input.rate-muted { color: #8b95a5; }
+        .rates input.rate-live { background: #12261a; border-color: #2a7a4a; }
+        .rates input.rate-manual { background: #14233a; border-color: #2c5a9a; }
+        .rates-hint { color: #8b95a5; }
+        .btn { background: #1b1d20; border-color: #2c3a4d; color: #cdd3dc; box-shadow: none; }
+        .btn:hover { background: #22303f; border-color: #4a6aa0; }
+        .btn-primary { background: #1f4f8a; border-color: #1f4f8a; color: #ffffff; }
+        .btn-primary:hover { background: #2a62a8; border-color: #2a62a8; }
+        .btn-danger { background: #1b1d20; color: #e06c75; border-color: #4a2a30; }
+        .btn-danger:hover { background: #2a1a1d; border-color: #8a4a52; }
+        .table-wrap { border-color: #263446; }
+        table { background: #1a1b1d; }
+        th { background: #1d2026; color: #aeb6c2; border-bottom-color: #263446; }
+        td { border-bottom-color: #262a31; }
+        td:first-child { color: #cdc8c2; }
+        .editable-input { background: #17181a; border-color: #2c3a4d; color: #e6e1da; }
+        .editable-input:hover { background: #1d2026; border-color: #4a6aa0; }
+        .editable-input.currency,
+        .editable-input.currency:hover { background: #202327; border-color: transparent; color: #cdc8c2; }
+        .editable-input.remainder { background: #1d2735; color: #7fb2ff; border-color: #2c3a4d; }
+        .row-total td { border-top-color: #2c3a4d; background: #1d2026; }
+        .row-total td:first-child { color: #e6e1da; }
+        .row-name-wrapper .name-text:hover { background: #22262b; }
+        .row-name-wrapper .name-input { background: #17181a; border-color: #4a6aa0; color: #e6e1da; }
+        .done-check { background: #17181a; border-color: #46526a; }
+        .done-check:hover { border-color: #6a8fd8; }
+        .done-check:checked { background: #12301f; border-color: #2fc46a; }
+        .done-check::after { border-color: #3ddc84; }
+        .row-done .name-text { color: #6b7280; }
+        .row-zero .name-text { color: #3a4048; }
+        .footer-info { background: #17181a; border-top-color: #263446; color: #cdc8c2; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.45); }
+        .footer-info .remainder-label { color: #9aa3af; }
+        .footer-info .remainder-value { background: #1d2735; color: #7fb2ff; }
+        .footer-info span[style] { color: #8b95a5 !important; }
     </style>
 </head>
 <body>
@@ -567,6 +691,7 @@
                             <th>BYN</th>
                             <th>USD</th>
                             <th>EUR</th>
+                            <th class="delete-col"></th>
                         </tr>
                     </thead>
                     <tbody id="tableBody">
@@ -592,6 +717,21 @@
         (function() {
             const STORAGE_KEY = 'budget_rows';
             const SETTINGS_KEY = 'budget_settings';
+            const DONE_KEY = 'budget_done_ids';
+            let doneIds = new Set();
+            try {
+                const storedDone = JSON.parse(localStorage.getItem(DONE_KEY) || '[]');
+                if (Array.isArray(storedDone)) doneIds = new Set(storedDone.map(String));
+            } catch (e) {
+                doneIds = new Set();
+            }
+            function saveDone() {
+                try {
+                    localStorage.setItem(DONE_KEY, JSON.stringify(Array.from(doneIds)));
+                } catch (e) {
+                    console.warn('Ошибка localStorage:', e);
+                }
+            }
             const REMAINDER_ID = 'r_remainder';
 
             const DEFAULT_ROWS = [
@@ -940,12 +1080,16 @@
                             return;
                         }
                         rows = rows.filter(r => r.id !== id);
+                        doneIds.delete(String(id));
+                        saveDone();
                         editingNameId = null;
                         render();
                     }, 200);
                 } else {
                     if (!confirm(`Удалить "${row.name}"?`)) return;
                     rows = rows.filter(r => r.id !== id);
+                    doneIds.delete(String(id));
+                    saveDone();
                     editingNameId = null;
                     render();
                 }
@@ -971,6 +1115,9 @@
 
                     let rowClass = '';
                     if (isRemainder) rowClass += ' row-total';
+                    const isDone = !isRemainder && doneIds.has(String(row.id));
+                    if (isDone) rowClass += ' row-done';
+                    if (!isRemainder && !(bynVal > 0)) rowClass += ' row-zero';
 
                     const displayByn = isRemainder ? remainder : bynVal;
                     const displayUsd = isRemainder ? (remainder / usd) : usdVal;
@@ -986,6 +1133,14 @@
                         nameHtml = `<span class="name-text" data-id="${row.id}">${escapeHtml(row.name)}</span>`;
                     }
 
+                    const dragHandle = !isRemainder ?
+                        `<span class="drag-handle" draggable="true" data-id="${row.id}" title="Перетащить, чтобы изменить порядок">⋮⋮</span>` :
+                        '';
+
+                    const doneCheck = !isRemainder ?
+                        `<input type="checkbox" class="done-check" data-id="${row.id}" title="Исполнена: деньги уже распределены" ${isDone ? 'checked' : ''}>` :
+                        '';
+
                     const deleteBtn = !isRemainder ?
                         `<button type="button" class="delete-btn" data-id="${row.id}" title="Удалить статью">✕</button>` :
                         `<button type="button" class="delete-btn" disabled>✕</button>`;
@@ -993,8 +1148,9 @@
                     html += `<tr class="${rowClass}" data-id="${row.id}">
                         <td>
                             <div class="row-name-wrapper">
+                                ${dragHandle}
+                                ${doneCheck}
                                 ${nameHtml}
-                                ${deleteBtn}
                             </div>
                         </td>
                         <td>
@@ -1011,6 +1167,7 @@
                                    value="${displayEur.toFixed(2)} €"
                                    readonly>
                         </td>
+                        <td class="delete-cell">${isRemainder ? '' : deleteBtn}</td>
                     </tr>`;
                 });
 
@@ -1070,6 +1227,10 @@
 
                 document.querySelectorAll('input[data-field="byn"]').forEach(inp => {
                     if (inp.readonly) return;
+                    inp.addEventListener('input', function() {
+                        const trLive = this.closest('tr');
+                        if (trLive) trLive.classList.toggle('row-zero', !(parseFloat(this.value) > 0));
+                    });
                     inp.addEventListener('change', function() {
                         const tr = this.closest('tr');
                         if (!tr) return;
@@ -1100,6 +1261,8 @@
             function resetToDefault() {
                 if (!confirm('Вернуть исходные статьи? Все изменения будут потеряны!')) return;
                 rows = DEFAULT_ROWS.map(r => ({ ...r, id: r.id || ('r' + (counter++)) }));
+                doneIds.clear();
+                saveDone();
                 editingNameId = null;
                 render();
             }
@@ -1116,6 +1279,84 @@
                     e.stopPropagation();
                     const id = deleteBtn.dataset.id;
                     if (id) handleDeleteRow(id);
+                });
+
+                tbody.addEventListener('change', function(e) {
+                    const cb = e.target.closest('.done-check');
+                    if (!cb) return;
+                    const id = String(cb.dataset.id);
+                    if (cb.checked) doneIds.add(id); else doneIds.delete(id);
+                    saveDone();
+                    const tr = cb.closest('tr');
+                    if (tr) tr.classList.toggle('row-done', cb.checked);
+                });
+
+                let dragId = null;
+
+                function clearDragMarks() {
+                    tbody.querySelectorAll('tr.dragging, tr.drag-over-top, tr.drag-over-bottom').forEach(el => {
+                        el.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
+                    });
+                }
+
+                tbody.addEventListener('dragstart', function(e) {
+                    const handle = e.target.closest ? e.target.closest('.drag-handle') : null;
+                    if (!handle) { return; }
+                    dragId = String(handle.dataset.id);
+                    const tr = handle.closest('tr');
+                    e.dataTransfer.effectAllowed = 'move';
+                    try { e.dataTransfer.setData('text/plain', dragId); } catch (err) { /* ignore */ }
+                    if (tr) {
+                        try { e.dataTransfer.setDragImage(tr, 24, 20); } catch (err) { /* ignore */ }
+                        setTimeout(() => tr.classList.add('dragging'), 0);
+                    }
+                });
+
+                tbody.addEventListener('dragover', function(e) {
+                    if (dragId === null) return;
+                    const tr = e.target.closest('tr');
+                    if (!tr || String(tr.dataset.id) === dragId) return;
+                    const target = rows.find(r => String(r.id) === String(tr.dataset.id));
+                    if (!target || isRemainderRow(target)) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    const rect = tr.getBoundingClientRect();
+                    const after = e.clientY > rect.top + rect.height / 2;
+                    tbody.querySelectorAll('tr.drag-over-top, tr.drag-over-bottom').forEach(el => {
+                        el.classList.remove('drag-over-top', 'drag-over-bottom');
+                    });
+                    tr.classList.add(after ? 'drag-over-bottom' : 'drag-over-top');
+                });
+
+                tbody.addEventListener('drop', function(e) {
+                    if (dragId === null) return;
+                    const tr = e.target.closest('tr');
+                    if (!tr) return;
+                    e.preventDefault();
+                    const targetId = String(tr.dataset.id);
+                    const rect = tr.getBoundingClientRect();
+                    const after = e.clientY > rect.top + rect.height / 2;
+                    const movingId = dragId;
+                    dragId = null;
+                    clearDragMarks();
+                    if (targetId === movingId) return;
+
+                    const list = rows.filter(r => !isRemainderRow(r));
+                    const fromIdx = list.findIndex(r => String(r.id) === movingId);
+                    if (fromIdx < 0) return;
+                    const [moved] = list.splice(fromIdx, 1);
+                    let toIdx = list.findIndex(r => String(r.id) === targetId);
+                    if (toIdx < 0) { list.splice(fromIdx, 0, moved); return; }
+                    if (after) toIdx += 1;
+                    list.splice(toIdx, 0, moved);
+                    rows = list;
+                    editingNameId = null;
+                    render();
+                });
+
+                tbody.addEventListener('dragend', function() {
+                    dragId = null;
+                    clearDragMarks();
                 });
 
                 document.getElementById('addRowBtn').addEventListener('click', function() {
