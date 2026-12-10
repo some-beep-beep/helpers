@@ -371,3 +371,19 @@ h1 { font-size: 26px; margin: 0; font-weight: 600; flex: 0 0 auto; }
 }
 .auth-error { color: #dc2626; font-size: 14px; margin-top: 10px; min-height: 20px; }
 .tape .src { font-size: 11px; font-weight: 500; color: #94a3b8; margin-left: 2px; }
+
+/* «Не распределено»: широкая полоса на всю ширину блока */
+.card.free-card {
+    grid-column: 1 / -1; border-style: dashed;
+    display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 14px 18px;
+}
+.card.free-card .free-main { flex: 1 1 260px; min-width: 0; }
+.card.free-card .free-main .name { margin-top: 3px; }
+.card.free-card .free-amount { text-align: right; flex: 0 0 auto; }
+.card.free-card .free-amount .price { margin: 0; line-height: 1.1; }
+.card.free-card .free-amount .local { margin-top: 3px; }
+.card.free-card .free-meta { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; }
+.card.free-card .free-meta .share { position: static; font-size: 13px; }
+@media (max-width: 520px) {
+    .card.free-card .free-amount { text-align: left; }
+}

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <title>Invest — весь портфель</title>
-    <link rel="stylesheet" href="invest.css?v=20261120b" />
+    <link rel="stylesheet" href="invest.css?v=20261210c" />
 </head>
 <body>
     <div class="auth-overlay" id="authOverlay">
@@ -200,9 +200,9 @@
             {id:'a7',name:'HELLO (байнекс)',category:'token',ticker:'HEL2USD27 (HEL2)',amount_usd:0,amount_local:0,currency:'USD',count:0,rate_pct:9.5,maturity:'',status:'withdrawn',note:'вывел 06.09.2026 · комиссия 7$'},
             {id:'a8',name:'Евротайм ERT1 (байнекс)',category:'token',ticker:'ERT1USD27 (ERT1)',amount_usd:1000,amount_local:0,currency:'USD',count:0,rate_pct:6.5,maturity:'20.08.2027',status:'active',note:''},
             {id:'a9',name:'Евротайм ERT3 (байнекс)',category:'token',ticker:'ERT3USD30 (ERT3)',amount_usd:1200,amount_local:0,currency:'USD',count:0,rate_pct:7.5,maturity:'31.08.2028',status:'active',note:''},
-            {id:'a10',name:'Вклад BNB «Такса» капит. 12.6%',category:'deposit',ticker:'',amount_usd:1713,amount_local:5208.43,currency:'BYN',count:0,rate_pct:12.6,maturity:'10.07.2027',status:'active',note:''},
-            {id:'a11',name:'Вклад BNB «Такса» доход 14.5%',category:'deposit',ticker:'',amount_usd:1922,amount_local:5843.65,currency:'BYN',count:0,rate_pct:14.33,maturity:'18.07.2029',status:'active',note:''},
-            {id:'a12',name:'Вклад BNB «Такса» доход 12.9%',category:'deposit',ticker:'',amount_usd:72,amount_local:215,currency:'BYN',count:0,rate_pct:12.9,maturity:'16.09.2027',status:'active',note:''},
+            {id:'a10',name:'Вклад BNB «Такса» капит. 12.6%',category:'deposit',ticker:'',amount_usd:1741,amount_local:5258.3,currency:'BYN',count:0,rate_pct:12.6,maturity:'10.07.2027',status:'active',note:''},
+            {id:'a11',name:'Вклад BNB «Такса» доход 14.5%',category:'deposit',ticker:'',amount_usd:1942,amount_local:5864.81,currency:'BYN',count:0,rate_pct:14.33,maturity:'18.07.2029',status:'active',note:''},
+            {id:'a12',name:'Вклад BNB «Такса» доход 12.9%',category:'deposit',ticker:'',amount_usd:71,amount_local:215,currency:'BYN',count:0,rate_pct:12.9,maturity:'16.09.2027',status:'active',note:''},
             {id:'a14',name:'Нео Банк Азия',category:'deposit',ticker:'',amount_usd:33,amount_local:100,currency:'BYN',count:0,rate_pct:13,maturity:'08.01.2031',status:'active',note:''},
             {id:'a15',name:'ВТБ Банк капит. (ср + 3.85)',category:'deposit',ticker:'',amount_usd:33,amount_local:100,currency:'BYN',count:0,rate_pct:13.1,maturity:'08.11.2031',status:'active',note:'ставка: ср + 3.85'},
             {id:'a16',name:'ВТБ Банк вклад (фикс)',category:'deposit',ticker:'',amount_usd:33,amount_local:100,currency:'BYN',count:0,rate_pct:13.1,maturity:'08.11.2030',status:'active',note:''},
@@ -751,11 +751,40 @@
                 if (String(a.status || 'active') === 'withdrawn') return;
                 const isDeposit = String(a.category) === 'deposit';
                 const isYowheels = String(a.ticker || '').indexOf('YOWHEELS') === 0;
-                if (!isDeposit && !isYowheels) return;
+                const isFreeByn = String(a.category) === 'free' && String(a.currency || '').toUpperCase() === 'BYN';
+                if (!isDeposit && !isYowheels && !isFreeByn) return;
                 const byn = Number(a.amount_local) > 0 ? Number(a.amount_local) : (isYowheels ? Number(a.count) : 0);
                 if (byn > 0) a.amount_usd = Math.round(byn / usdByn * 100) / 100;
             });
             return assets;
+        }
+
+        /** «Не распределено»: свободные деньги внутри блока (category=free, ticker = stock|btc|bond|token|deposit|gold). */
+        function freeSectionKey(a) {
+            const k = String(a.ticker || '').trim().toLowerCase();
+            if (k === 'stocks' || k === 'акции') return 'stock';
+            if (k === 'bitcoin' || k === 'биткоин') return 'btc';
+            return k;
+        }
+        function freeUsdOf(list) {
+            return (list || []).reduce(function (s, a) { return s + (Number(a.amount_usd) || 0); }, 0);
+        }
+        function freeCardHtml(a, totalUsd) {
+            const usd = Number(a.amount_usd) || 0;
+            const local = Number(a.amount_local) || 0;
+            const cur = String(a.currency || 'USD').toUpperCase();
+            const share = totalUsd > 0
+                ? '<span class="share" title="Доля в категории">' + fmt(usd / totalUsd * 100, 1) + '%</span>'
+                : '';
+            const sub = 'свободные деньги в этом блоке' + (a.note ? ' · ' + escapeHtml(a.note) : '');
+            return '<div class="card free-card">' +
+                '<div class="free-main"><div class="ticker">💤 ' + escapeHtml(a.name || 'Не распределено') + '</div>' +
+                '<div class="name">' + sub + '</div></div>' +
+                '<div class="free-amount"><div class="price">$' + fmt(usd) + '</div>' +
+                (local > 0 && cur !== 'USD' ? '<div class="local">' + fmt(local, 2) + ' ' + escapeHtml(cur) + '</div>' : '') +
+                '</div>' +
+                '<div class="free-meta"><span class="pill muted">ждёт покупки</span>' + share + '</div>' +
+                '</div>';
         }
 
         function assetMarkUsd(a, goldQuote) {
@@ -1329,6 +1358,11 @@
 
         function renderMarketHtml(fig, portfolioUsd) {
             const tickers = Object.keys(fig.portfolio);
+            const freeStock = (market.free && market.free.stock) || [];
+            const freeStockUsd = freeUsdOf(freeStock);
+            const freeStockRub = freeStockUsd * (fig.rate > 0 ? fig.rate : 0);
+            const freeBtc = (market.free && market.free.btc) || [];
+            const freeBtcUsd = freeUsdOf(freeBtc);
             let cards = '';
             tickers.forEach(function (ticker) {
                 const pos = fig.portfolio[ticker];
@@ -1346,7 +1380,7 @@
                 const avgRub = pos.shares > 0 ? pos.cost / pos.shares : 0;
                 cards +=
                     '<div class="card">' +
-                    (fig.currentRub > 0 ? '<span class="share" title="Доля в акциях">' + fmt(currentRub / fig.currentRub * 100, 1) + '%</span>' : '') +
+                    (fig.currentRub > 0 ? '<span class="share" title="Доля в акциях">' + fmt(currentRub / (fig.currentRub + freeStockRub) * 100, 1) + '%</span>' : '') +
                     '<div class="ticker">' + escapeHtml(ticker) + '</div>' +
                     '<div class="name">' + escapeHtml(name) + ' · ' + shareLabel + ' шт.</div>' +
                     '<div class="price">' + (known ? fmt(price) : '—') + ' <small>₽</small>' +
@@ -1370,7 +1404,8 @@
 
             const stocksPnlRub = fig.currentRub - fig.costRub;
             const stocksPnlUsd = fig.stocksCurrentUsd - fig.stocksCostUsd;
-            const stocksPct = portfolioUsd > 0 ? (fig.stocksCurrentUsd / portfolioUsd) * 100 : 0;
+            freeStock.forEach(function (fa) { cards += freeCardHtml(fa, fig.stocksCurrentUsd + freeStockUsd); });
+            const stocksPct = portfolioUsd > 0 ? ((fig.stocksCurrentUsd + freeStockUsd) / portfolioUsd) * 100 : 0;
             const rubPos = stocksPnlRub >= 0;
             const usdPos = stocksPnlUsd >= 0;
             let html = '';
@@ -1380,7 +1415,7 @@
                     '<span class="title">📈 Акции</span>' +
                     '<span class="head-meta"><span class="earned">MOEX · ' +
                     (usdPos ? '+' : '−') + '$' + fmt(Math.abs(stocksPnlUsd)) + '</span>' +
-                    '<span class="sub">$' + fmt(fig.stocksCurrentUsd) + ' · ' + fmt(stocksPct, 1) + '%</span></span>' +
+                    '<span class="sub">$' + fmt(fig.stocksCurrentUsd + freeStockUsd) + ' · ' + fmt(stocksPct, 1) + '%</span></span>' +
                     headResultHtml(stocksPnlUsd + fig.divUsd, fig.stocksCurrentUsd) + '</div>' +
                     '<div class="card-grid">' + cards + '</div>' +
                     '<div class="stocks-summary' + (stocksSummaryOpen ? ' open' : '') + '" id="stocksSummary">' +
@@ -1394,6 +1429,7 @@
                     '<div><span class="label">Сейчас (RUB)</span></div><div><span class="value ' + (rubPos ? 'positive' : 'negative') + '">' + fmt(fig.currentRub) + ' ₽</span></div>' +
                     '<div><span class="label">Вложено (USD)</span></div><div><span class="value">$' + fmt(fig.stocksCostUsd) + '</span></div>' +
                     '<div><span class="label">Сейчас (USD)</span></div><div><span class="value ' + (usdPos ? 'positive' : 'negative') + '">$' + fmt(fig.stocksCurrentUsd) + '</span></div>' +
+                    (freeStockUsd > 0 ? '<div><span class="label">Не распределено</span></div><div><span class="value">$' + fmt(freeStockUsd) + '</span></div>' : '') +
                     '<div><span class="label">Результат</span></div><div><span class="value ' + (rubPos ? 'positive' : 'negative') + '">' +
                     (rubPos ? '+' : '−') + fmt(Math.abs(stocksPnlRub)) + ' ₽ · ' + (usdPos ? '+' : '−') + '$' + fmt(Math.abs(stocksPnlUsd)) + '</span></div>' +
                     '</div>' +
@@ -1403,14 +1439,14 @@
                     '</div></div></div>';
             }
 
-            const btcPct = portfolioUsd > 0 ? (fig.btcCurrent / portfolioUsd) * 100 : 0;
+            const btcPct = portfolioUsd > 0 ? ((fig.btcCurrent + freeBtcUsd) / portfolioUsd) * 100 : 0;
             const btcPos = fig.btcPnl >= 0;
             const dayPos = market.btcDayPct >= 0;
             const btcPctAbs = market.btcCost > 0 ? Math.abs(fig.btcPnl / market.btcCost) * 100 : 0;
             const btcAvg = market.btcAmount > 0 ? market.btcCost / market.btcAmount : 0;
             const btcCard = fig.btcKnown
                 ? '<div class="card">' +
-                  '<span class="share" title="Доля в категории">100%</span>' +
+                  '<span class="share" title="Доля в категории">' + fmt(fig.btcCurrent / (fig.btcCurrent + freeBtcUsd) * 100, 1) + '%</span>' +
                   '<div class="ticker">₿ BTC</div>' +
                   '<div class="name">Биткоин · ' + fmt(market.btcAmount, 8) + '</div>' +
                   '<div class="price">$' + fmt(fig.btcCurrent) +
@@ -1430,9 +1466,9 @@
             html +=
                 '<div class="section"><div class="section-header">' +
                 '<span class="title">₿ Биткоин</span>' +
-                '<span class="head-meta"><span class="sub">$' + fmt(fig.btcCurrent) + ' · ' + fmt(btcPct, 1) + '%</span></span>' +
+                '<span class="head-meta"><span class="sub">$' + fmt(fig.btcCurrent + freeBtcUsd) + ' · ' + fmt(btcPct, 1) + '%</span></span>' +
                 (fig.btcKnown ? headResultHtml(fig.btcPnl, fig.btcCurrent) : '') + '</div>' +
-                '<div class="card-grid">' + btcCard + '</div>' +
+                '<div class="card-grid">' + btcCard + freeBtc.map(function (fa) { return freeCardHtml(fa, fig.btcCurrent + freeBtcUsd); }).join('') + '</div>' +
                 '<div class="mini-summary">' +
                 '<div><span class="label">Цена BTC</span></div><div><span class="value">' +
                 (fig.btcKnown ? '$' + fmt(market.btcPrice) : '—') + '</span></div>' +
@@ -1517,6 +1553,12 @@
             const daysPassed = Math.max(1, Math.floor((Date.now() - start.getTime()) / 86400000));
 
             const active = assets.filter(function (a) { return String(a.status || 'active') !== 'withdrawn'; });
+            const freeBySection = {};
+            active.filter(function (a) { return String(a.category) === 'free'; }).forEach(function (a) {
+                const k = freeSectionKey(a);
+                (freeBySection[k] = freeBySection[k] || []).push(a);
+            });
+            market.free = freeBySection;
             const totalUsd = active.reduce(function (s, a) { return s + assetMarkUsd(a, goldQuote); }, 0);
             const cashUsd = active
                 .filter(function (a) { return String(a.category) === 'cash'; })
@@ -1601,12 +1643,15 @@
                 '</div>';
             document.getElementById('totalValue').textContent = '$' + fmt(portfolioUsd);
             document.getElementById('totalWithCash').textContent = '$' + fmt(savingsUsd);
-            document.getElementById('metaStocks').textContent = '$' + fmt(fig.stocksCurrentUsd);
-            document.getElementById('metaBtc').textContent = '$' + fmt(fig.btcCurrent);
-            document.getElementById('metaOther').textContent = '$' + fmt(investedUsd);
+            const freeStockTotal = freeUsdOf(freeBySection.stock);
+            const freeBtcTotal = freeUsdOf(freeBySection.btc);
+            document.getElementById('metaStocks').textContent = '$' + fmt(fig.stocksCurrentUsd + freeStockTotal);
+            document.getElementById('metaBtc').textContent = '$' + fmt(fig.btcCurrent + freeBtcTotal);
+            document.getElementById('metaOther').textContent = '$' + fmt(investedUsd - freeStockTotal - freeBtcTotal);
             document.getElementById('cashReserve').textContent = '$' + fmt(cashUsd);
             document.getElementById('posCount').textContent =
-                String(active.length + Object.keys(fig.portfolio).length + (market.btcAmount > 0 ? 1 : 0));
+                String(active.filter(function (a) { return String(a.category) !== 'free'; }).length +
+                    Object.keys(fig.portfolio).length + (market.btcAmount > 0 ? 1 : 0));
             document.getElementById('investStart').textContent = startStr;
             document.getElementById('investDays').textContent = daysPassed + ' ' + daysWord(daysPassed);
             const aprEl = document.getElementById('investApr');
@@ -1634,15 +1679,18 @@
                     marketInserted = true;
                 }
                 const rows = byCat[cat] || [];
-                if (!rows.length) return;
+                const freeList = freeBySection[cat] || [];
+                if (!rows.length && !freeList.length) return;
                 const sum = rows
                     .filter(function (a) { return String(a.status) !== 'withdrawn'; })
                     .reduce(function (s, a) { return s + assetMarkUsd(a, goldQuote); }, 0);
                 const earnedCat = rows.reduce(function (s, a) {
                     return s + earnedForAsset(a, incomeByAsset);
                 }, 0);
+                const freeUsd = freeUsdOf(freeList);
+                const catTotal = sum + freeUsd;
                 const baseForPct = cat === 'cash' ? savingsUsd : portfolioUsd;
-                const pct = baseForPct > 0 ? (sum / baseForPct) * 100 : 0;
+                const pct = baseForPct > 0 ? (catTotal / baseForPct) * 100 : 0;
                 let cards = '';
                 rows.forEach(function (a) {
                     const withdrawn = String(a.status) === 'withdrawn';
@@ -1655,8 +1703,8 @@
                     const earned = earnedForAsset(a, incomeByAsset);
                     // для % от вложений у выведенных берём max(cost, earned) чтобы не делить на 0
                     const costForPct = cost > 0 ? cost : 0;
-                    const shareHtml = (!withdrawn && sum > 0 && mark > 0)
-                        ? '<span class="share" title="Доля в категории">' + fmt(mark / sum * 100, 1) + '%</span>'
+                    const shareHtml = (!withdrawn && catTotal > 0 && mark > 0)
+                        ? '<span class="share" title="Доля в категории">' + fmt(mark / catTotal * 100, 1) + '%</span>'
                         : '';
 
                     if (cat === 'cash') {
@@ -1734,6 +1782,7 @@
                         note +
                         '</div>';
                 });
+                freeList.forEach(function (fa) { cards += freeCardHtml(fa, catTotal); });
                 let earnedHtml =
                     earnedCat > 0
                         ? '<span class="earned">выплаты +$' + fmt(earnedCat) + '</span>'
@@ -1758,7 +1807,7 @@
                     '<div class="section"><div class="section-header">' +
                     '<span class="title">' + (CAT_TITLE[cat] || cat) + '</span>' +
                     '<span class="head-meta">' + earnedHtml +
-                    '<span class="sub">$' + fmt(sum) + ' · ' + fmt(pct, 1) + '%</span></span>' +
+                    '<span class="sub">$' + fmt(catTotal) + ' · ' + fmt(pct, 1) + '%</span></span>' +
                     (cat === 'cash' ? '' : headResultHtml(
                         cat === 'gold'
                             ? sum - rows.filter(function (a) { return String(a.status) !== 'withdrawn'; })
@@ -1819,6 +1868,10 @@
                     g.rows.push({ row: row, usd: usd, ts: d.getTime() });
                     if (row.kind === 'div') g.div += usd; else g.pay += usd;
                 });
+                // Текущий месяц показываем всегда, даже если выплат в нём ещё не было.
+                const nowD = new Date();
+                const curKey = nowD.getFullYear() * 100 + nowD.getMonth();
+                if (!groups[curKey]) groups[curKey] = { year: nowD.getFullYear(), month: nowD.getMonth(), rows: [], pay: 0, div: 0 };
                 const keys = Object.keys(groups).sort(function (a, b) { return b - a; });
                 let html = '';
                 keys.forEach(function (key, idx) {
@@ -1844,11 +1897,12 @@
                         '<summary><span class="month-name">' + MONTHS[g.month] + ' ' + g.year + '</span>' +
                         '<span class="month-total">+$' + fmt(g.pay + g.div) + '</span></summary>' +
                         '<div class="month-split">купоны $' + fmt(g.pay) + ' · дивиденды $' + fmt(g.div) + ' · выплат: ' + g.rows.length + '</div>' +
-                        rowsHtml + '</details>';
+                        (rowsHtml || '<div class="history-item">Пока нет выплат в этом месяце</div>') + '</details>';
                 });
                 document.getElementById('monthlyPayoutsList').innerHTML = html || '<div class="history-item">Пока нет выплат</div>';
                 const cnt = document.getElementById('monthlyPayoutsCount');
-                if (cnt) cnt.textContent = keys.length ? '(' + keys.length + ' мес.)' : '';
+                const monthsWithPayouts = keys.filter(function (k) { return groups[k].rows.length > 0; }).length;
+                if (cnt) cnt.textContent = monthsWithPayouts ? '(' + monthsWithPayouts + ' мес.)' : '';
             })();
 
             const tradesSorted = (market.trades || []).slice().sort(function (a, b) {
