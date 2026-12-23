@@ -2079,7 +2079,53 @@
                 '<path d="' + area + '" fill="#dbeafe"></path>' +
                 '<path d="' + line + '" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></path>' +
                 dots + xLabels +
-                '</svg>';
+                '<line id="capHoverLine" x1="0" y1="' + padT + '" x2="0" y2="' + (padT + plotH) + '" stroke="#94a3b8" stroke-dasharray="3 3" style="display:none"></line>' +
+                '<circle id="capHoverDot" r="5" fill="#2563eb" stroke="#fff" stroke-width="2" style="display:none"></circle>' +
+                '</svg><div id="capTip" style="position:absolute;display:none;pointer-events:none;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.4;white-space:nowrap;z-index:5"></div>';
+
+            host.style.position = 'relative';
+            const svg = host.querySelector('svg');
+            const hl = host.querySelector('#capHoverLine');
+            const hd = host.querySelector('#capHoverDot');
+            const tip = host.querySelector('#capTip');
+            function hideHover() { hl.style.display = hd.style.display = tip.style.display = 'none'; }
+            function onMove(ev) {
+                const pt = ev.touches ? ev.touches[0] : ev;
+                const r = svg.getBoundingClientRect();
+                if (!r.width) return;
+                const vx = ((pt.clientX - r.left) / r.width) * w;
+                let idx = 0;
+                let best = Infinity;
+                points.forEach(function (_, i) {
+                    const d = Math.abs(xAt(i) - vx);
+                    if (d < best) { best = d; idx = i; }
+                });
+                const p = points[idx];
+                const x = xAt(idx);
+                const y = yAt(p.value);
+                hl.setAttribute('x1', x); hl.setAttribute('x2', x);
+                hd.setAttribute('cx', x); hd.setAttribute('cy', y);
+                hl.style.display = hd.style.display = '';
+                let chg = '';
+                if (idx > 0) {
+                    const dv = p.value - points[idx - 1].value;
+                    chg = '<br><span style="color:' + (dv >= 0 ? '#4ade80' : '#f87171') + '">' + (dv >= 0 ? '+' : '−') + '$' + fmt(Math.abs(dv)) + ' к пред. дню</span>';
+                }
+                tip.innerHTML = '<b>' + p.date + '</b><br>$' + fmt(p.value) + chg;
+                tip.style.display = 'block';
+                const px = (x / w) * r.width;
+                const py = (y / h) * r.height;
+                const tw = tip.offsetWidth;
+                let left = px + 12;
+                if (left + tw > r.width) left = px - tw - 12;
+                tip.style.left = Math.max(0, left) + 'px';
+                tip.style.top = Math.max(0, py - tip.offsetHeight - 10) + 'px';
+            }
+            svg.addEventListener('mousemove', onMove);
+            svg.addEventListener('touchstart', onMove, { passive: true });
+            svg.addEventListener('touchmove', onMove, { passive: true });
+            svg.addEventListener('mouseleave', hideHover);
+            svg.addEventListener('touchend', hideHover);
         }
 
         async function loadCapitalRows() {
