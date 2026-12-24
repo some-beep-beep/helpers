@@ -100,12 +100,13 @@ def send_telegram(text):
 
 
 def build_message(cfg, out, ret, pax, total, prev_total, min_total, is_new_min):
-    head = (f"✈️ {cfg['origin_name']} ({cfg['origin']}) ⇄ {cfg['destination_name']} ({cfg['destination']})\n"
-            f"{ru_date(cfg['out_date'])} → {ru_date(cfg['ret_date'])} · {cfg['adults']} взр + {cfg['children']} реб\n")
-    lines = [head]
-    lines.append(f"Туда {out['flight']} {hhmm(out['departure'])}: {money(out['price'])} / чел")
-    lines.append(f"Обратно {ret['flight']} {hhmm(ret['departure'])}: {money(ret['price'])} / чел")
-    lines.append(f"\nИтого на {pax}: {money(total)}")
+    lines = [f"✈️ Ryanair · Итого на {pax}: {money(total)}",
+             f"{cfg['origin_name']} ({cfg['origin']}) ⇄ {cfg['destination_name']} ({cfg['destination']})\n"
+             f"{ru_date(cfg['out_date'])} → {ru_date(cfg['ret_date'])} · {cfg['adults']} взр + {cfg['children']} реб\n",
+             f"Туда {out['flight']} {hhmm(out['departure'])}: {money(out['price'])} / чел",
+             f"Обратно {ret['flight']} {hhmm(ret['departure'])}: {money(ret['price'])} / чел"]
+    if prev_total is not None or min_total is not None:
+        lines.append("")
     if prev_total is not None:
         diff = total - prev_total
         if abs(diff) < 0.005:
