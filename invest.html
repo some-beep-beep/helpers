@@ -1915,7 +1915,7 @@
             const tradesSorted = (market.trades || []).slice().sort(function (a, b) {
                 const da = parseRuDate(a.date); const db = parseRuDate(b.date);
                 return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
-            });
+            }).reverse();
             let tradeHtml = '';
             tradesSorted.forEach(function (t) {
                 const name = STOCK_NAMES[t.ticker] || t.ticker;
