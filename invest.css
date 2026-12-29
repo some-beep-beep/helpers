@@ -46,13 +46,13 @@ h1 { font-size: 26px; margin: 0; font-weight: 600; flex: 0 0 auto; }
 .page-title-row { justify-content: flex-start; }
 .page-title-row .sync { margin-left: auto; }
 .refresh-btn {
-    flex: 0 0 auto; align-self: center; width: 34px; height: 34px; border-radius: 50%;
-    border: 1px solid rgba(128, 136, 146, 0.45); background: transparent; color: inherit;
-    font-size: 20px; line-height: 1; cursor: pointer; padding: 0;
+    flex: 0 0 auto; align-self: center; width: 34px; height: 34px; border: 0; border-radius: 50%;
+    background: transparent; color: rgba(128, 136, 146, 0.9); cursor: pointer; padding: 0;
     display: inline-flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
 }
-@media (max-width: 520px) { .refresh-btn { width: 40px; height: 40px; font-size: 22px; } }
-.refresh-btn:hover { background: rgba(128, 136, 146, 0.18); }
+@media (max-width: 520px) { .refresh-btn { width: 40px; height: 40px; } .refresh-btn svg { width: 24px; height: 24px; } }
+.refresh-btn:hover { color: inherit; }
 .refresh-btn.spin { animation: refresh-spin 0.8s linear infinite; }
 @keyframes refresh-spin { to { transform: rotate(360deg); } }
 .asof { font-size: 13px; color: rgba(128, 136, 146, 0.55); margin: 2px 0 0; min-height: 1em; }
