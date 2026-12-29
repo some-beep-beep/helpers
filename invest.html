@@ -428,7 +428,7 @@
             { match: /евротайм\s*\(finstore\)|eurotm/, freq: 'monthly', day: 15 },
             { match: /такса.*12\.6|капит\.?\s*12\.6/, freq: 'monthly', day: 10 },
             { match: /такса.*12\.9/, freq: 'monthly', day: 16 },
-            { match: /такса.*14\.5/, freq: 'monthly', day: 18 }
+            { match: /такса.*14\.[35]/, freq: 'monthly', day: 18 }
         ];
 
         function findSchedule(assetName) {
@@ -457,6 +457,26 @@
             return slice.reduce(function (s, x) { return s + x; }, 0) / slice.length;
         }
 
+        // Даты выплат актива из InvestIncome: ежемесячные ли (интервалы 25–35 дней) и обычный день месяца
+        function histPayDates(asset, income) {
+            const ts = [];
+            (income || []).forEach(function (row) {
+                if (findAssetKind(row.asset, [asset]) !== asset) return;
+                const dt = parseRuDate(row.date);
+                if (dt) ts.push(startOfDay(dt));
+            });
+            ts.sort(function (a, b) { return a - b; });
+            if (ts.length < 3) return { monthly: false, day: 0 };
+            const last = ts.slice(-4);
+            let ok = true;
+            for (let i = 1; i < last.length; i++) {
+                const gap = (last[i] - last[i - 1]) / 86400000;
+                if (gap < 25 || gap > 35) ok = false;
+            }
+            const day = Math.max.apply(null, last.map(function (d) { return d.getDate(); }));
+            return { monthly: ok, day: day };
+        }
+
         function projectUpcomingPayouts(assets, income, usdByn, fromDate, toDate) {
             const from = startOfDay(fromDate).getTime();
             const to = startOfDay(toDate).getTime();
@@ -474,8 +494,14 @@
 
             active.forEach(function (asset) {
                 const name = asset.name || '';
-                const sched = findSchedule(name);
-                if (!sched || sched.freq === 'skip') return;
+                let sched = findSchedule(name);
+                if (sched && sched.freq === 'skip') return;
+                // Даты берём из истории выплат (по датам, а не по названию): ежемесячная выплата — тот же день месяца
+                const hist = histPayDates(asset, income);
+                if (hist.monthly && (!sched || sched.freq === 'monthly')) {
+                    sched = { freq: 'monthly', day: hist.day };
+                }
+                if (!sched) return;
 
                 const isVgdo = sched.freq === 'semiannual';
                 const groupKey = isVgdo ? 'vgdo331' : normName(name);
@@ -603,7 +629,16 @@
             });
 
             // 2) Прогноз по графику прошлых купонов (если в Sheets ещё нет будущих дат)
-            projectUpcomingPayouts(assets, income, usdByn, from, to).forEach(addRow);
+            // (прогноз не дублирует уже записанную выплату: ВГДО записан как «#1»/«#2», прогноз — общей строкой)
+            projectUpcomingPayouts(assets, income, usdByn, from, to).forEach(function (p) {
+                const pn = normName(p.name);
+                const recorded = rows.some(function (r) {
+                    if (r.projected || startOfDay(r.dt).getTime() !== startOfDay(p.dt).getTime()) return false;
+                    const rn = normName(r.name);
+                    return rn === pn || rn.indexOf(pn) === 0;
+                });
+                if (!recorded) addRow(p);
+            });
 
             rows.sort(function (a, b) { return a.dt.getTime() - b.dt.getTime(); });
             if (!rows.length) {
@@ -2128,6 +2163,7 @@
             svg.addEventListener('touchend', hideHover);
         }
 
+        let capitalLoaded = false;
         async function loadCapitalRows() {
             try {
                 const rows = await HelpersAPI.loadSheet('InvestValue');
@@ -2136,6 +2172,7 @@
                 }).filter(function (row) {
                     return row.date && Number.isFinite(row.value_usd);
                 });
+                capitalLoaded = true;
             } catch (e) {
                 capitalRows = [];
                 if (String(e && e.message) === 'unknown_sheet') {
@@ -2150,6 +2187,9 @@
         async function recordCapitalOnce() {
             if (capitalChecked) return;
             if (!market.quotesReady || !Number.isFinite(lastPortfolioUsd) || lastPortfolioUsd <= 0) return;
+            // Не пишем точку, если историю не удалось прочитать (иначе saveSheet затрёт её одной строкой)
+            // или цены запасные/устаревшие (точка за день пишется один раз и навсегда).
+            if (!capitalLoaded || market.priceFallback || !market.btcOk) return;
             capitalChecked = true;
             const today = todayStamp();
             const has = capitalRows.some(function (row) { return normDate(row.date) === today; });
@@ -2269,7 +2309,9 @@
                 assets = SEED_ASSETS;
                 income = income && income.length ? income : SEED_INCOME;
                 meta = meta && meta.length ? meta : SEED_META;
-                const seeded = await trySeedSheets(assets, income, meta);
+                // Сид пишем в таблицу только если чтение прошло успешно и листы пустые.
+                // При ошибке чтения (сеть, лимиты) не трогаем таблицу, иначе затрём реальные данные.
+                const seeded = fromSheets ? await trySeedSheets(assets, income, meta) : false;
                 if (seeded) {
                     sync.textContent = '☁️ Сид записан в Google Sheets';
                     sync.style.color = '#166534';
@@ -2277,7 +2319,9 @@
                     sync.textContent = '📦 Локальный сид · обнови Code.gs и Redeploy Web App';
                     sync.style.color = '#92400e';
                     err.style.display = 'block';
-                    err.textContent = '⚠️ Вставь обновлённый apps-script/Code.gs в Google Apps Script → Deploy → Manage deployments → Edit → New version. Листы InvestAssets / InvestIncome / InvestMeta создадутся сами.';
+                    err.textContent = !fromSheets
+                        ? '⚠️ Не удалось прочитать Google Sheets. Показаны запасные данные, таблицу не трогаю. Обнови страницу позже.'
+                        : '⚠️ Вставь обновлённый apps-script/Code.gs в Google Apps Script → Deploy → Manage deployments → Edit → New version. Листы InvestAssets / InvestIncome / InvestMeta создадутся сами.';
                 }
             } else {
                 income = income || [];
