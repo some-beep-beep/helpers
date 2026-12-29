@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <title>Invest — весь портфель</title>
-    <link rel="stylesheet" href="invest.css?v=20261210c" />
+    <link rel="stylesheet" href="invest.css?v=20261229a" />
 </head>
 <body>
     <div class="auth-overlay" id="authOverlay">
@@ -34,6 +34,7 @@
         <div class="page-title">
             <div class="page-title-row">
                 <h1>📈 Invest</h1>
+                <button type="button" class="refresh-btn" id="refreshBtn" title="Обновить данные" aria-label="Обновить данные">&#x21BB;</button>
                 <div class="sync" id="syncStatus">⏳ Загрузка из Google Sheets…</div>
             </div>
             <div class="asof" id="capitalAsOf"></div>
@@ -2375,6 +2376,17 @@
             content.style.display = 'block';
             if (!quoteLoop) quoteLoop = setInterval(function () { paint(true); }, 60000);
         }
+
+        (function bindRefresh() {
+            const btn = document.getElementById('refreshBtn');
+            if (!btn) return;
+            btn.addEventListener('click', function () {
+                btn.classList.add('spin');
+                btn.disabled = true;
+                // с параметром, чтобы мобильный браузер не отдал страницу из кэша
+                location.replace(location.pathname + '?r=' + Date.now());
+            });
+        })();
 
         load();
     })();
